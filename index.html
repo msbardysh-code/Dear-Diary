@@ -1,0 +1,127 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dear Diary">
+<link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json"><title>Dear Diary</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#4a2f27;color:#f3e6cf;font:16px Georgia,serif;padding:env(safe-area-inset-top) 10px calc(70px + env(safe-area-inset-bottom))}
+h1{font:italic 34px "Snell Roundhand","Savoye LET",cursive;text-align:center;margin:8px}
+button,select,input{font:inherit;background:#efe0c2;color:#3b2a1e;border:1px solid #9a7b55;border-radius:6px;padding:7px 9px}
+button.on{background:#3b2a1e;color:#fff}.row{display:flex;gap:5px;overflow-x:auto;margin:7px 0;align-items:center}.row>*{flex:none}
+#page{position:relative;width:360px;height:600px;margin:auto;overflow:hidden;border-radius:4px 14px 14px 4px;box-shadow:-5px 0 0 #c9b48f}
+#text{position:absolute;inset:0;width:100%;height:100%;border:0;resize:none;outline:0;color:#33261d;font:18px/28px "Bradley Hand",Georgia,serif;padding:28px 16px 0 34px;border-radius:0;
+background:repeating-linear-gradient(transparent 0 27px,#8a7a6655 27px 28px) local}
+#page:before{content:"";position:absolute;left:28px;top:0;bottom:0;border-left:1px solid #b5525288;z-index:1;pointer-events:none}
+canvas{position:absolute;inset:0;width:360px;height:600px;z-index:2;pointer-events:none}.draw canvas{pointer-events:auto;touch-action:none}
+.it{position:absolute;z-index:3;touch-action:none;line-height:0}.draw .it{pointer-events:none}.it.sel{outline:2px dashed #b55252}
+.it img{width:100%;padding:6px 6px 18px;background:#fffdf5;box-shadow:0 2px 6px #0006}.it img+i{position:absolute;top:-8px;left:30%;width:40%;height:18px;background:#d8c89aaa;transform:rotate(-4deg)}
+#st button{width:54px;height:54px;padding:4px}svg{width:100%}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}#cal button{height:48px;padding:0;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;background:#35211c;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:9}
+[hidden]{display:none!important}
+</style></head><body>
+<h1>Dear Diary</h1>
+<section id="v0">
+<div class="row"><input type="date" id="date"><select id="mood"></select><select id="wx"></select><select id="paper"></select></div>
+<div class="row" id="tools"></div>
+<div class="row" id="opts"><input type="color" id="ink" value="#7a4b63"><select id="size"><option value="1">тонко</option><option value="2" selected>средне</option><option value="4">толсто</option></select></div>
+<div class="row" id="st" hidden></div>
+<div class="row" id="edit" hidden><button data-a="plus">Больше</button><button data-a="minus">Меньше</button><button data-a="rot">Повернуть</button><button data-a="del">Удалить</button></div>
+<div id="page"><textarea id="text" placeholder="Дорогой дневник…"></textarea><canvas id="cv" width="720" height="1200"></canvas></div>
+<input type="file" id="photo" accept="image/*" hidden>
+</section>
+<section id="v1" hidden><div class="row"><button id="prev">‹</button><b id="mon"></b><button id="next">›</button></div><div id="cal"></div>
+<h3 id="sel"></h3><div id="ev"></div><div class="row"><input id="evt" placeholder="План или событие"><label><input type="checkbox" id="yr">каждый год</label><button id="add">Добавить</button></div><button id="open">Открыть страницу дня</button></section>
+<section id="v2" hidden><p>Записи хранятся только в этом телефоне. Раз в неделю сохраняйте копию в «Файлы». Она же нужна для переноса на Android.</p>
+<button id="exp">Сохранить копию</button><p>Загрузить копию или дни рождения:</p><input type="file" id="imp" accept=".json,application/json"></section>
+<nav><button data-v="0">Страница</button><button data-v="1">Календарь</button><button data-v="2">Копия</button></nav>
+<script>
+const $=id=>document.getElementById(id),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const MOODS={"":"Настроение","😐":"нейтральная","😊":"радостная","😢":"грустная","🤩":"вдохновлённая","😠":"злая","😴":"уставшая","😔":"печальная"};
+const WX={"":"Погода","☀️":"солнце","⛅":"облачно","☁️":"пасмурно","🌧️":"дождь","⛈️":"гроза","❄️":"снег","💨":"ветер"};
+const PAPER={"#f6ecd2":"кремовая","#cbab7d":"крафт","#ffffff":"белая","#efd5d3":"розовая","#cdd8c4":"шалфей","#cfdfea":"голубая","#2e2a33":"тёмная"};
+const fill=(s,o,e)=>{for(const k in o)s.add(new Option((e&&k?k+" ":"")+o[k],k))};fill($("mood"),MOODS,1);fill($("wx"),WX,1);fill($("paper"),PAPER);
+const S=(b,v="0 0 60 60")=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v}" fill="none" stroke="#6b4a32" stroke-width="2" stroke-linecap="round">${b}</svg>`;
+const heart='<path fill="#a8434f" d="M30 50C-8 26 14 2 30 18C46 2 68 26 30 50Z"/>';
+const STK=[
+S('<path d="M30 58Q26 30 34 4M29 46L14 36M29 36L45 26M29 26L17 17M32 17L43 9" stroke="#6f7a4a" stroke-width="4"/>'),
+S('<path d="M30 58V24M30 44L18 34M30 38L42 30"/><g fill="#b07a8c" stroke="none"><circle cx="30" cy="16" r="8"/><circle cx="17" cy="31" r="6"/><circle cx="43" cy="27" r="6"/></g>'),
+S('<rect x="5" y="5" width="50" height="50" fill="#f3e6cf" stroke-dasharray="2 4"/><rect x="12" y="12" width="36" height="36" fill="#9fb4b0"/><path d="M12 48L26 26L34 38L40 30L48 48Z" fill="#6f7a4a"/>'),
+S('<circle cx="30" cy="30" r="12" fill="#d9a441"/><path d="M30 4V12M30 48V56M4 30H12M48 30H56M12 12L17 17M43 43L48 48M48 12L43 17M17 43L12 48"/>'),
+S('<path d="M15 38a10 10 0 0 1 3-20a14 14 0 0 1 26 2a9 9 0 0 1 1 18Z" fill="#d5dadc"/><path d="M20 44L16 54M32 44L28 54M44 44L40 54"/>'),
+S('<path d="M30 5V55M8 17L52 43M8 43L52 17M23 8L30 14L37 8M23 52L30 46L37 52" stroke="#6d8ba0"/>'),
+S(heart),
+S('<path fill="#b5404f" d="M4 30Q18 10 30 22Q42 10 56 30Q30 58 4 30Z"/><path d="M6 30Q30 36 54 30" stroke="#6e1f2c"/>'),
+S('<path d="M5 50C40 56 2 14 34 20S66 40 100 16" stroke-dasharray="6 6"/><circle cx="5" cy="50" r="3"/><path d="M98 6L114 24M114 6L98 24" stroke="#a8323c" stroke-width="4"/>',"0 0 120 60")];
+let db,day,key,sel,tool="text",cur,month=new Date(),events=[],timer;
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const store=m=>db.transaction("kv",m).objectStore("kv");
+const get=k=>req(store("readonly").get(k)),put=(k,v)=>req(store("readwrite").put(v,k));
+const save=()=>{clearTimeout(timer);return put(key,day).catch(()=>alert("Не удалось сохранить. Проверьте свободное место."))};
+const later=()=>{clearTimeout(timer);timer=setTimeout(save,400)};
+const cv=$("cv"),g=cv.getContext("2d");
+function paint(url){g.clearRect(0,0,720,1200);if(url){const i=new Image(),k=key;i.onload=()=>k==key&&g.drawImage(i,0,0);i.src=url}}
+async function load(d){if(day)await save();key=d;day=await get(d)||{text:"",mood:"",wx:"",paper:"#f6ecd2",items:[],art:""};
+$("date").value=d;for(const f of["text","mood","wx","paper"])$(f).value=day[f];look();paint(day.art);items()}
+function look(){$("page").style.background=day.paper;$("text").style.color=day.paper=="#2e2a33"?"#f3e6cf":"#33261d"}
+for(const f of["text","mood","wx","paper"])$(f).oninput=e=>{day[f]=e.target.value;look();later()};
+$("date").onchange=e=>e.target.value&&load(e.target.value);
+function place(el,o){el.style.cssText=`left:${o.x}px;top:${o.y}px;width:${o.w}px;transform:rotate(${o.r}deg)`}
+function items(){document.querySelectorAll(".it").forEach(e=>e.remove());$("edit").hidden=!cur||!day.items.includes(cur);
+for(const o of day.items){const el=document.createElement("div");el.className="it"+(o==cur?" sel":"");place(el,o);
+if(o.p){const i=new Image();i.src=o.p;i.draggable=false;el.append(i,document.createElement("i"))}else el.innerHTML=STK[o.s]||"";
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);const x=e.clientX-o.x,y=e.clientY-o.y;cur=o;$("edit").hidden=false;
+document.querySelectorAll(".it").forEach(n=>n.classList.toggle("sel",n==el));
+el.onpointermove=m=>{o.x=Math.max(-20,Math.min(330,m.clientX-x));o.y=Math.max(-20,Math.min(570,m.clientY-y));place(el,o)};
+el.onpointerup=el.onpointercancel=()=>{el.onpointermove=null;save()}};$("page").append(el)}}
+$("text").onfocus=()=>{cur=null;items()};
+$("edit").onclick=e=>{const a=e.target.dataset.a;if(!a||!cur)return;if(a=="plus")cur.w*=1.2;if(a=="minus")cur.w/=1.2;if(a=="rot")cur.r+=15;
+if(a=="del"){day.items=day.items.filter(o=>o!=cur);cur=null}items();save()};
+function add(o){cur={x:120,y:200,r:0,...o};day.items.push(cur);setTool("text");items();save()}
+const TOOLS={text:"Текст",pencil:"Карандаш",pen:"Ручка",marker:"Маркер",erase:"Ластик",st:"Наклейки",photo:"Фото"};
+function setTool(t){if(t=="photo")return $("photo").click();if(t=="st"){$("st").hidden=!$("st").hidden;return}
+tool=t;$("page").classList.toggle("draw",t!="text");$("st").hidden=true;cur=null;
+for(const b of $("tools").children)b.classList.toggle("on",b.dataset.t==t)}
+for(const t in TOOLS){const b=document.createElement("button");b.textContent=TOOLS[t];b.dataset.t=t;b.onclick=()=>{setTool(t);items()};$("tools").append(b)}
+STK.forEach((s,i)=>{const b=document.createElement("button");b.innerHTML=s;b.onclick=()=>add({s:i,w:i==8?160:70});$("st").append(b)});
+$("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image(),u=URL.createObjectURL(f);
+i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;
+c.getContext("2d").drawImage(i,0,0,c.width,c.height);add({p:c.toDataURL("image/jpeg",.8),w:160});URL.revokeObjectURL(u)};i.src=u;e.target.value=""};
+let pts,base;
+const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*720/r.width,(e.clientY-r.top)*1200/r.height]};
+function stroke(){g.putImageData(base,0,0);g.save();g.lineCap=g.lineJoin="round";g.strokeStyle=$("ink").value;
+const w=+$("size").value*3;const line=(dx,dy)=>{g.beginPath();pts.forEach((p,i)=>g[i?"lineTo":"moveTo"](p[0]+dx,p[1]+dy));g.lineTo(pts.at(-1)[0]+dx+.1,pts.at(-1)[1]+dy);g.stroke()};
+if(tool=="pencil"){g.globalAlpha=.28;g.lineWidth=w*.8;line(0,0);line(w*.5,w*.3);line(-w*.4,w*.5);g.setLineDash([2,5]);line(w*.2,-w*.5)}
+else{g.lineWidth=tool=="marker"?w*5:tool=="erase"?w*6:w;if(tool=="marker")g.globalAlpha=.35;if(tool=="erase")g.globalCompositeOperation="destination-out";line(0,0)}g.restore()}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);base=g.getImageData(0,0,720,1200);pts=[pos(e)];stroke()};
+cv.onpointermove=e=>{if(pts){pts.push(pos(e));stroke()}};
+cv.onpointerup=cv.onpointercancel=()=>{if(pts){pts=null;day.art=cv.toDataURL();save()}};
+const name=d=>new Date(d+"T12:00").toLocaleDateString("ru",{day:"numeric",month:"long"});
+const on=d=>events.filter(e=>e.y?e.d.slice(5)==d.slice(5):e.d==d);
+async function calendar(){const y=month.getFullYear(),m=month.getMonth();$("mon").textContent=month.toLocaleDateString("ru",{month:"long",year:"numeric"});
+const cells=["пн","вт","ср","чт","пт","сб","вс"].map(t=>{const b=document.createElement("small");b.textContent=t;return b});
+for(let i=(new Date(y,m,1).getDay()+6)%7;i--;)cells.push(document.createElement("span"));
+for(let n=1;n<=new Date(y,m+1,0).getDate();n++){const d=iso(new Date(y,m,n,12)),x=await get(d),b=document.createElement("button");
+const written=x&&(x.text||x.art||x.items.length);b.innerText=n+"\n"+(x&&x.mood||(written?"✎":""))+(on(d).length?"•":"");if(d==sel)b.className="on";b.onclick=()=>{sel=d;calendar()};cells.push(b)}
+$("cal").replaceChildren(...cells);$("sel").textContent=name(sel);
+$("ev").replaceChildren(...on(sel).map(e=>{const p=document.createElement("p"),b=document.createElement("button");p.textContent=e.t+(e.y?" (каждый год) ":" ");b.textContent="✕";
+b.onclick=async()=>{if(!confirm("Удалить событие?"))return;events=events.filter(z=>z!=e);await put("events",events);calendar()};p.append(b);return p}))}
+$("prev").onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);calendar()};
+$("next").onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);calendar()};
+$("add").onclick=async()=>{const t=$("evt").value.trim();if(!t)return;events.push({d:sel,t,y:$("yr").checked});await put("events",events);$("evt").value="";calendar()};
+function show(v){[0,1,2].forEach(i=>$("v"+i).hidden=i!=v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));if(v==1)save().then(calendar)}
+document.querySelector("nav").onclick=e=>e.target.dataset.v&&show(+e.target.dataset.v);
+$("open").onclick=async()=>{await load(sel);show(0)};
+$("exp").onclick=async()=>{await save();const days={};for(const k of await req(store("readonly").getAllKeys()))if(k!="events")days[k]=await get(k);
+const f=new File([JSON.stringify({days,events})],"dear-diary-"+iso(new Date())+".json",{type:"application/json"});
+if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]}).catch(()=>{});
+const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()};
+$("imp").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());
+if(Object.keys(j.days||{}).length&&!confirm("Заменить совпадающие дни записями из копии?"))return;
+for(const k in j.days||{})await put(k,j.days[k]);
+for(const n of j.events||[])if(!events.some(o=>o.d==n.d&&o.t==n.t))events.push(n);
+await put("events",events);day=null;await load(key);alert("Загружено")}catch(x){alert("Этот файл не получилось прочитать")}e.target.value=""};
+document.addEventListener("visibilitychange",()=>document.hidden&&day&&save());
+(async()=>{const r=indexedDB.open("deardiary",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");db=await req(r);
+events=await get("events")||[];sel=iso(new Date());await load(sel);setTool("text");show(0);
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist();navigator.serviceWorker&&navigator.serviceWorker.register("sw.js")})();
+</script></body></html>
