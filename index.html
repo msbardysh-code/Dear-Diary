@@ -22,7 +22,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;g
 .pg{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}.r-lines{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),repeating-linear-gradient(transparent 0 27px,#8a7a6645 27px 28px)}.r-grid{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),repeating-linear-gradient(transparent 0 13px,#7a6a5830 13px 14px),repeating-linear-gradient(90deg,transparent 0 13px,#7a6a5830 13px 14px)}.r-dots{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(#6a5a4890 1px,transparent 1.6px);background-size:200px,14px 14px}
 .pg{box-shadow:inset 18px 0 22px -20px #5a3c1e66,inset 0 0 40px #8a6a3a18}#page:not(.r-lines):before{display:none}
 .ro{position:absolute;left:-14px;bottom:-14px;width:30px;height:30px;border-radius:50%;background:#CCDDCC;border:2px solid #5d7359;z-index:4;touch-action:none;font:18px/26px serif;text-align:center;font-style:normal}
-.curl{position:absolute;inset:0;z-index:9;background:linear-gradient(90deg,transparent 40%,#0001 65%,#fff9 86%,#0003)}#pap select{font-size:15px}#tabs{display:flex;gap:6px;overflow-x:auto;width:100%;flex:none}#st #tabs button{width:auto;height:38px;flex:none;padding:4px 10px;background:#CCDDCC}#st #tabs button.on{box-shadow:inset 0 0 0 2px #5d7359}</style></head><body>
+.curl{position:absolute;inset:0;z-index:9;background:linear-gradient(90deg,transparent 40%,#0001 65%,#fff9 86%,#0003)}#pap select{font-size:15px}#tabs{display:flex;gap:6px;overflow-x:auto;width:100%;flex:none}#st #tabs button{width:auto;height:38px;flex:none;padding:4px 10px;background:#CCDDCC}#st #tabs button.on{box-shadow:inset 0 0 0 2px #5d7359}#vw,.vw{position:absolute;inset:0;pointer-events:none;z-index:1;line-height:28px}#vw span,.vw span{position:absolute;white-space:pre}body:before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#FFEEFF;z-index:40}</style></head><body>
 <h1>Dear Diary</h1>
 <div class="row top"><button id="shelfb">📚 Дневники</button><button id="spreadb">📖 Разворот</button></div>
 <div id="ov" hidden></div>
@@ -35,7 +35,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;g
 <div class="row" id="st" hidden><button id="stx">Закрыть ✕</button></div>
 <div class="row" id="edit" hidden><button data-a="plus">Больше</button><button data-a="minus">Меньше</button><button data-a="rot">Повернуть</button><button data-a="del">Удалить</button></div>
 <div class="row top" id="pager"><button id="pp" aria-label="Предыдущая страница">‹</button><span id="pn"></span><button id="np" aria-label="Следующая страница">›</button></div>
-<div id="page"><div class="no" id="no"></div><div id="tw"><div id="fl"></div><div id="text" class="tx" contenteditable="plaintext-only" autocapitalize="off" data-ph="Дорогой дневник…"></div></div><canvas id="cv" width="720" height="1200"></canvas></div>
+<div id="page"><div class="no" id="no"></div><div id="vw" class="tx"></div><div id="tw"><div id="fl"></div><div id="text" class="tx" contenteditable="plaintext-only" autocapitalize="off" data-ph="Дорогой дневник…"></div></div><canvas id="cv" width="720" height="1200"></canvas></div>
 <input type="file" id="photo" accept="image/*" hidden>
 </section>
 <section id="v1" hidden><div class="row"><button id="prev">‹</button><b id="mon"></b><button id="next">›</button></div><div id="cal"></div>
@@ -71,7 +71,7 @@ if(!written(day))day.date=iso(new Date());$("date").value=day.date;$("pp").disab
 $("pn").textContent=diary.name;$("no").textContent="❦ "+n+" ❦";ED.value=day.text;for(const f of["wx","paper"])$(f).value=day[f];$("rule").value=day.rule||"lines";$("font").value=day.font||"Caveat";
 look();moodIcon();paint(day.art);items();localStorage.setItem("last",JSON.stringify([diary.id,n]))}
 const pk=(id,n)=>"p:"+id+":"+n,written=p=>p&&(p.text||p.art||p.mood||p.items.length);
-function sheet(p,n){const d=document.createElement("div");d.className="sheet";const body=document.createElement("div"),fl=document.createElement("div"),t=document.createElement("div");body.className="body";fl.className="fl";t.className="tx";t.textContent=p.text;style(d,t,p);wrap(fl,p.items);body.append(fl,t);d.append(body);if(p.art)d.append(pic(p.art));
+function sheet(p,n){const d=document.createElement("div");d.className="sheet";const body=document.createElement("div"),fl=document.createElement("div"),t=document.createElement("div");body.className="body";fl.className="fl";t.className="tx";t.textContent=p.text;style(d,t,p);wrap(fl,p.items);body.append(fl,t);d.append(body);const sp=p.items.length&&p.text&&layout(p.text,p,p.items);if(sp){const v=document.createElement("div");v.className="vw tx";v.style.cssText=t.style.cssText;v.append(...sp);t.style.opacity=0;d.append(v)}if(p.art)d.append(pic(p.art));
 for(const o of p.items){const e=document.createElement("div");e.className="it"+(o.p?" ph":"");place(e,o);e.append(pic(srcOf(o)));d.append(e)}
 const no=document.createElement("div");no.className="no";no.textContent="❦ "+n+" ❦";d.append(no);return d}
 let turning;
@@ -98,17 +98,31 @@ busy=false}
 const PAP={"#f6ecd2":"#f3ead9","#cbab7d":"#d9c4a1","#ffffff":"#fbf9f4","#efd5d3":"#f2e3de","#cdd8c4":"#e2e6d8","#cfdfea":"#e0e6e8","#2e2a33":"#3b3530"},SIZE={"Caveat":21,"Marck Script":19,"Bad Script":17};
 function style(box,tx,p){box.classList.remove("r-lines","r-grid","r-dots","r-none");box.classList.add("pg","r-"+(p.rule||"lines"));box.style.backgroundColor=PAP[p.paper]||p.paper;
 const f=p.font||"Caveat";tx.style.color=p.paper=="#2e2a33"?"#f3e6cf":"#3a2c22";tx.style.fontFamily=`"${f}",cursive`;tx.style.fontSize=SIZE[f]+"px"}
-function look(){$("wxi").textContent=day.wx||"🌡️";style($("page"),$("text"),day);hl()}
+function look(){$("wxi").textContent=day.wx||"🌡️";style($("page"),$("text"),day);setTimeout(paintView)}
 const RAT={},srcOf=o=>o.p||STK[(o.f??o.s)%STK.length];
-function wrap(box,list){const bx=[];for(const o of list){const s=srcOf(o),r=RAT[s];if(!r){const i=new Image();i.onload=()=>{RAT[s]=i.height/i.width;wrap(box,list)};i.src=s;continue}
-const ht=o.w*r+(o.p?18:0),a=o.r*Math.PI/180,c=Math.abs(Math.cos(a)),n=Math.abs(Math.sin(a)),W=o.w*c+ht*n,H=o.w*n+ht*c,x=o.x+o.w/2,y=o.y+ht/2;bx.push([x-W/2-4,y-H/2,x+W/2+4,y+H/2])}
+function boxes(list,redo){const bx=[];for(const o of list){const s=srcOf(o),r=RAT[s];if(!r){const i=new Image();i.onload=()=>{RAT[s]=i.height/i.width;redo()};i.src=s;continue}
+const ht=o.w*r+(o.p?18:0),a=o.r*Math.PI/180,c=Math.abs(Math.cos(a)),n=Math.abs(Math.sin(a)),W=o.w*c+ht*n,H=o.w*n+ht*c,x=o.x+o.w/2,y=o.y+ht/2;bx.push([x-W/2-4,y-H/2,x+W/2+4,y+H/2])}return bx}
+function wrap(box,list){const bx=boxes(list,()=>wrap(box,list));
 const out=[];for(let k=0;k<20;k++){const top=28+28*k;let free=[[34,344]];for(const b of bx)if(b[1]<top+22&&b[3]>top+6)free=free.flatMap(([s,e])=>[[s,Math.min(e,b[0])],[Math.max(s,b[2]),e]].filter(v=>v[1]-v[0]>0));
 const best=free.sort((p,q)=>q[1]-q[0]-p[1]+p[0])[0],ok=best&&best[1]-best[0]>=70;
 for(const[side,w]of[["left",ok?best[0]-34:310],["right",ok?344-best[1]:0]]){const i=document.createElement("i");i.style.cssText=`float:${side};clear:${side};width:${Math.max(.1,w)}px`;out.push(i)}}
-box.replaceChildren(...out)}
+box.replaceChildren(...out);if(box.id=="fl")paintView()}
+const VOW=/[аеёиоуыэюяaeiouy]/i,MC=document.createElement("canvas").getContext("2d");
+const canSplit=(w,i)=>{const a=w.slice(0,i),b=w.slice(i);return i>1&&b.length>1&&VOW.test(a)&&VOW.test(b)&&/[а-яё]$/i.test(a)&&/^[а-яё]/i.test(b)&&!/^[ьъый]/i.test(b)&&!(VOW.test(b[0])&&!VOW.test(a.at(-1)))};
+function layout(text,p,list){const f=p.font||"Caveat";MC.font=`${SIZE[f]}px "${f}",cursive`;const W=s=>MC.measureText(s).width,bx=boxes(list,paintView),out=[];
+const paras=text.split("\n").map(t=>t.split(/\s+/).filter(Boolean));let pi=0,q=[...paras[0]];
+for(let k=0;k<20;k++){const top=28+28*k;let free=[[34,344]];for(const b of bx)if(b[1]<top+22&&b[3]>top+6)free=free.flatMap(([s,e])=>[[s,Math.min(e,b[0])],[Math.max(s,b[2]),e]].filter(v=>v[1]-v[0]>0));
+for(const[s,e]of free){const max=e-s;if(max<36)continue;let line="";while(q.length){const w=q[0],pre=line?line+" ":"";if(W(pre+w)<=max){line=pre+w;q.shift();continue}
+for(let i=w.length-2;i>1;i--)if(canSplit(w,i)&&W(pre+w.slice(0,i)+"-")<=max){line=pre+w.slice(0,i)+"-";q[0]=w.slice(i);break}
+if(!line&&max>300){let i=w.length;while(i>1&&W(w.slice(0,i))>max)i--;line=w.slice(0,i);q[0]=w.slice(i)}break}
+if(line){const sp=document.createElement("span");sp.textContent=line;sp.style.cssText=`left:${s}px;top:${top}px`;out.push(sp)}}
+if(!q.length){if(++pi==paras.length)return out;q=[...paras[pi]]}}return null}
+function paintView(){const v=$("vw");if(!v||!day)return;const t=$("text"),sp=document.activeElement!=t&&day.items.length&&day.text?layout(day.text,day,day.items):null;
+v.replaceChildren(...(sp||[]));v.style.cssText=`color:${t.style.color};font-family:${t.style.fontFamily};font-size:${t.style.fontSize}`;t.style.opacity=sp?0:1;hl()}
 function hl(){if(!window.CSS||!CSS.highlights)return;const all=[];for(const t of document.querySelectorAll(".tx")){const w=document.createTreeWalker(t,4);let n;while(n=w.nextNode())for(const m of n.data.matchAll(/[A-ZА-ЯЁ]/g)){const r=new Range();r.setStart(n,m.index);r.setEnd(n,m.index+1);all.push(r)}}CSS.highlights.set("cap",new Highlight(...all))}
 const ED=$("text");Object.defineProperties(ED,{value:{get(){return this.innerText.replace(/\n$/,"")},set(v){this.textContent=v;hl()}},selectionStart:{get(){const s=getSelection();if(!s.rangeCount||!this.contains(s.anchorNode))return 0;const r=document.createRange();r.selectNodeContents(this);r.setEnd(s.anchorNode,s.anchorOffset);return r.toString().length}}});
 ED.setSelectionRange=k=>{const w=document.createTreeWalker(ED,4);let n;while(n=w.nextNode()){if(k<=n.length)return getSelection().collapse(n,k);k-=n.length}};
+ED.addEventListener("focus",()=>paintView());ED.addEventListener("blur",()=>setTimeout(paintView,50));document.fonts.addEventListener("loadingdone",()=>paintView());
 $("tw").onclick=e=>{if(e.target==$("tw"))ED.focus()};
 ED.addEventListener("input",e=>{const s=getSelection(),n=s.anchorNode,o=s.anchorOffset;
 if(e.inputType=="insertText"&&/^[a-zа-яё]$/.test(e.data)&&n&&n.nodeType==3&&/(^\s*|[.!?…]\s+)$/.test(ED.value.slice(0,ED.selectionStart-1))){n.replaceData(o-1,1,e.data.toUpperCase());s.collapse(n,o)}
@@ -120,7 +134,7 @@ function place(el,o){el.style.cssText=`left:${o.x}px;top:${o.y}px;width:${o.w}px
 function items(){wrap($("fl"),day.items);document.querySelectorAll(".it").forEach(e=>e.remove());$("edit").hidden=!cur||!day.items.includes(cur);
 for(const o of day.items){const el=document.createElement("div");el.className="it"+(o.p?" ph":"")+(o==cur?" sel":"");place(el,o);
 if(o.p){const i=new Image();i.src=o.p;i.draggable=false;el.append(i,document.createElement("i"))}else el.append(pic(STK[(o.f??o.s)%STK.length]));
-el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);const x=e.clientX-o.x,y=e.clientY-o.y;cur=o;$("edit").hidden=false;
+el.onpointerdown=e=>{$("text").blur();el.setPointerCapture(e.pointerId);const x=e.clientX-o.x,y=e.clientY-o.y;cur=o;$("edit").hidden=false;
 document.querySelectorAll(".it").forEach(n=>n.classList.toggle("sel",n==el));
 el.onpointermove=m=>{o.x=Math.max(-20,Math.min(330,m.clientX-x));o.y=Math.max(-20,Math.min(570,m.clientY-y));place(el,o);wrap($("fl"),day.items)};
 el.onpointerup=el.onpointercancel=()=>{el.onpointermove=null;items();save();spill()}};
