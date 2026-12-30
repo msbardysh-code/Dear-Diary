@@ -18,10 +18,10 @@ canvas{position:absolute;inset:0;width:360px;height:600px;z-index:2;pointer-even
 #cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}#cal button{height:56px;padding:0;font-size:14px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;background:#FFEEFF;border-top:1px solid #CCDDCC;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:9}
 [hidden]{display:none!important}
-.it:not(.ph)>img{height:auto}#wx,#paper{width:64px}</style></head><body>
+.it:not(.ph)>img{height:auto}.pick{position:relative;width:48px;display:flex;align-items:center;justify-content:center;background:#CCDDCC;border-radius:14px;font-size:22px}.pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0}</style></head><body>
 <h1>Dear Diary</h1>
 <section id="v0">
-<div class="row top"><input type="date" id="date"><button id="mb">Эмоция</button><select id="wx"></select><select id="paper"></select></div>
+<div class="row top"><input type="date" id="date"><button id="mb">Эмоция</button><label class="pick"><span id="wxi"></span><select id="wx" aria-label="Погода"></select></label><label class="pick">🎨<select id="paper" aria-label="Цвет бумаги"></select></label></div>
 <div class="row" id="moods" hidden></div>
 <div class="row" id="tools"></div>
 <div class="row" id="opts" hidden><select id="kind"><option value="pencil">Карандаш</option><option value="pen">Ручка</option><option value="marker">Маркер</option><option value="erase">Ластик</option></select><input type="color" id="ink" value="#7a4b63"><select id="size"><option value="1">тонко</option><option value="2" selected>средне</option><option value="4">толсто</option></select></div>
@@ -58,7 +58,7 @@ const cv=$("cv"),g=cv.getContext("2d");
 function paint(url){g.clearRect(0,0,720,1200);if(url){const i=new Image(),k=key;i.onload=()=>k==key&&g.drawImage(i,0,0);i.src=url}}
 async function load(d){if(day)await save();key=d;day=await get(d)||{text:"",mood:"",wx:"",paper:"#f6ecd2",items:[],art:""};
 $("date").value=d;for(const f of["text","wx","paper"])$(f).value=day[f];look();moodIcon();paint(day.art);items()}
-function look(){$("page").style.background=day.paper;$("text").style.color=day.paper=="#2e2a33"?"#f3e6cf":"#33261d"}
+function look(){$("wxi").textContent=day.wx||"🌡️";$("page").style.background=day.paper;$("text").style.color=day.paper=="#2e2a33"?"#f3e6cf":"#33261d"}
 for(const f of["text","wx","paper"])$(f).oninput=e=>{day[f]=e.target.value;look();later()};
 $("date").onchange=e=>e.target.value&&load(e.target.value);
 function place(el,o){el.style.cssText=`left:${o.x}px;top:${o.y}px;width:${o.w}px;transform:rotate(${o.r}deg)`}
